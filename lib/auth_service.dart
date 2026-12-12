@@ -4,10 +4,11 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'dart:convert';
 
 import 'package:ubi_container_new/config.dart';
+import 'package:ubi_container_new/supabase_client.dart';
 
 class AuthService {
-  static const String baseUrl = Config.backendUrl; 
-  static String? _authToken; 
+  static const String baseUrl = Config.backendUrl;
+  static String? _authToken;
   static final ValueNotifier<bool> isAuthenticatedNotifier = ValueNotifier<bool>(false);
 
   static String? getToken() => _authToken;
@@ -16,6 +17,22 @@ class AuthService {
     debugPrint('DEBUG AuthService: [INIT] Iniciando AuthService...');
     await loadToken();
     debugPrint('DEBUG AuthService: [INIT] AuthService inicializado. Token presente: ${isAuthenticatedNotifier.value}');
+  }
+
+  static Future<void> signInWithSupabase({
+    required String email,
+    required String password,
+  }) async {
+    final response = await supabaseClient.auth.signInWithPassword(
+      email: email,
+      password: password,
+    );
+    final accessToken = response.session?.accessToken;
+    if (accessToken == null) {
+      throw StateError('Supabase no devolvió una sesión válida.');
+    }
+
+    await saveToken(accessToken);
   }
 
   static Future<void> loadToken() async {
@@ -47,15 +64,15 @@ class AuthService {
   static Future<http.Response> getAuthenticated(String path, {Map<String, String>? queryParameters}) async {
     debugPrint('DEBUG AuthService: [GET_AUTH] Solicitud GET autenticada para: $path');
     await loadToken();
-    
+
     if (_authToken == null) {
       debugPrint('DEBUG AuthService: [GET_AUTH] No hay token de autenticación disponible para $path. Retornando 401.');
       return http.Response('Unauthorized', 401);
     }
 
     final uri = Uri.parse('$baseUrl$path').replace(queryParameters: queryParameters);
-    debugPrint('DEBUG AuthService: [GET_AUTH] Realizando GET autenticado a: $uri con Token: ${_authToken!.substring(0, 10)}...'); 
-    
+    debugPrint('DEBUG AuthService: [GET_AUTH] Realizando GET autenticado a: $uri con Token: ${_authToken!.substring(0, 10)}...');
+
     final response = await http.get(
       uri,
       headers: {
@@ -72,7 +89,7 @@ class AuthService {
   static Future<http.Response> postAuthenticated(String path, {Map<String, dynamic>? body}) async {
     debugPrint('DEBUG AuthService: [POST_AUTH] Solicitud POST autenticada para: $path');
     await loadToken();
-    
+
     if (_authToken == null) {
       debugPrint('DEBUG AuthService: [POST_AUTH] No hay token de autenticación disponible para $path. Retornando 401.');
       return http.Response('Unauthorized', 401);
@@ -80,7 +97,7 @@ class AuthService {
 
     final uri = Uri.parse('$baseUrl$path');
     debugPrint('DEBUG AuthService: [POST_AUTH] Realizando POST autenticado a: $uri con Token: ${_authToken!.substring(0, 10)}... y cuerpo: ${json.encode(body)}');
-    
+
     final response = await http.post(
       uri,
       headers: {

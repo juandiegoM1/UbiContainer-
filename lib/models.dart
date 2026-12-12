@@ -1,5 +1,5 @@
 import 'package:flutter/foundation.dart';
-import 'dart:convert'; 
+import 'dart:convert';
 
 
 /// Modelo para representar un Contenedor
@@ -51,20 +51,20 @@ enum ReporteEstado { pendiente, enviado, error }
 class Reporte {
   final String id;
   final String userId;
-  final String containerId; 
-  final ReporteTipo tipo; 
-  final String? comentario; 
+  final String containerId;
+  final ReporteTipo tipo;
+  final String? comentario;
   final DateTime timestamp;
   ReporteEstado estado;
   final String? containerType;
-  final double latitude; 
+  final double latitude;
   final double longitude;
 
   Reporte({
     required this.id,
     required this.userId,
     required this.containerId,
-    required this.tipo, 
+    required this.tipo,
     this.comentario,
     required this.timestamp,
     this.estado = ReporteEstado.pendiente,
@@ -95,7 +95,7 @@ class Reporte {
       'id': id,
       'userId': userId,
       'containerId': containerId,
-      'tipo': tipo.toString().split('.').last, 
+      'tipo': tipo.toString().split('.').last,
       'comentario': comentario,
       'timestamp': timestamp.toIso8601String(),
       'estado': estado.toString().split('.').last,
@@ -108,9 +108,9 @@ class Reporte {
   // Crear Reporte desde JSON (para cargar desde SharedPreferences)
   factory Reporte.fromJson(Map<String, dynamic> json) {
     return Reporte(
-      id: json['id'] ?? '', 
+      id: json['id'] ?? '',
       userId: json['userId'] ?? '',
-      containerId: json['containerId']?.toString() ?? '', 
+      containerId: json['containerId']?.toString() ?? '',
       tipo: ReporteTipo.values.firstWhere(
             (e) => e.toString().split('.').last == json['tipo'],
             orElse: () => ReporteTipo.otro),
@@ -134,7 +134,10 @@ class DumpReport {
   final double longitude;
   final String? description;
   final String photoPath;
+  final String? photoUrl;
+  final bool synced;
   final DateTime timestamp;
+  final String estado;
 
   DumpReport({
     required this.id,
@@ -143,10 +146,12 @@ class DumpReport {
     required this.longitude,
     this.description,
     required this.photoPath,
+    this.photoUrl,
+    this.synced = false,
     required this.timestamp,
+    this.estado = 'pendiente',
   });
 
- 
   Map<String, dynamic> toJson() {
     return {
       'id': id,
@@ -155,11 +160,13 @@ class DumpReport {
       'longitude': longitude,
       'description': description,
       'photoPath': photoPath,
+      'photoUrl': photoUrl,
+      'synced': synced,
       'timestamp': timestamp.toIso8601String(),
+      'estado': estado,
     };
   }
 
- 
   factory DumpReport.fromJson(Map<String, dynamic> json) {
     return DumpReport(
       id: json['id']?.toString() ?? '',
@@ -168,7 +175,10 @@ class DumpReport {
       longitude: (json['longitude'] ?? 0.0).toDouble(),
       description: json['description'],
       photoPath: json['photoPath'] ?? json['photo_path'] ?? '',
+      photoUrl: json['photoUrl']?.toString(),
+      synced: json['synced'] == true,
       timestamp: DateTime.tryParse(json['timestamp'] ?? json['created_at'] ?? '') ?? DateTime.now(),
+      estado: json['estado']?.toString() ?? 'pendiente',
     );
   }
 }

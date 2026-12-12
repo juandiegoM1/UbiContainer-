@@ -16,7 +16,7 @@ import 'package:ubi_container_new/auth_service.dart';
 import 'package:ubi_container_new/config.dart';
 import 'package:ubi_container_new/dump_report_screen.dart' hide backendUrl;
 import 'package:ubi_container_new/welcome_screen.dart';
-import 'package:ubi_container_new/mapbox_config.dart';
+import 'package:ubi_container_new/mapbox_build_config.dart';
 import 'package:ubi_container_new/services/supabase_container_service.dart';
 
 
